@@ -1,0 +1,9 @@
+middleware errors
+zod validators
+winston
+swagger
+
+proximos pasos 
+    - armar los schema de validacion de las rutas
+    - armar las reglas de validacion (roles, permisos, etc)
+    - pass con hash
