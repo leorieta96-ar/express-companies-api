@@ -10,5 +10,5 @@ if (!process.env.DATABASE_URL) {
 
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL,
-  PORT: process.env.PORT
+  PORT: process.env.PORT ?? 8080,
 };

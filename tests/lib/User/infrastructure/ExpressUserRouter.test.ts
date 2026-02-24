@@ -17,8 +17,11 @@ describe("ExpressUserRouter should", () => {
     const response = await request(app).get("/users");
 
     expect(response.status).toBe(200);
+    expect(response.body).toHaveProperty('data');
+    expect(response.body).toHaveProperty('pagination');
+    expect(Array.isArray(response.body.data)).toBe(true);
 
-    for (const user of response.body) {
+    for (const user of response.body.data) {
       expect(user.id).toBeDefined();
       expect(user.name).toBeDefined();
       expect(user.email).toBeDefined();
@@ -32,21 +35,21 @@ describe("ExpressUserRouter should", () => {
     const responseOfCreation = await request(app).post("/users").send({
       name: user.name.value,
       email: user.email.value,
-      id: user.id.value,
-      createdAt: user.createdAt.value,
+      id: user.id?.value,
+      createdAt: user.createdAt?.value,
     });
 
     expect(responseOfCreation.status).toBe(201);
 
-    const response = await request(app).get(`/users/${user.id.value}`);
+    const response = await request(app).get(`/users/${user.id?.value}`);
 
     expect(response.status).toBe(200);
 
-    expect(response.body.id).toBe(user.id.value);
+    expect(response.body.id).toBe(user.id?.value);
     expect(response.body.name).toBe(user.name.value);
     expect(response.body.email).toBe(user.email.value);
 
-    await request(app).delete(`/users/${user.id.value}`);
+    await request(app).delete(`/users/${user.id?.value}`);
   });
 
   it("create a user", async () => {
@@ -55,13 +58,13 @@ describe("ExpressUserRouter should", () => {
     const response = await request(app).post("/users").send({
       name: user.name.value,
       email: user.email.value,
-      id: user.id.value,
-      createdAt: user.createdAt.value,
+      id: user.id?.value,
+      createdAt: user.createdAt?.value,
     });
 
     expect(response.status).toBe(201);
 
-    await request(app).delete(`/users/${user.id.value}`);
+    await request(app).delete(`/users/${user.id?.value}`);
   });
 
   it("update a user", async () => {
@@ -70,8 +73,8 @@ describe("ExpressUserRouter should", () => {
     const responseOfCreation = await request(app).post("/users").send({
       name: user.name.value,
       email: user.email.value,
-      id: user.id.value,
-      createdAt: user.createdAt.value,
+      id: user.id?.value,
+      createdAt: user.createdAt?.value,
     });
 
     expect(responseOfCreation.status).toBe(201);
@@ -82,13 +85,13 @@ describe("ExpressUserRouter should", () => {
     const response = await request(app).put(`/users`).send({
       name: newUser.name.value,
       email: newUser.email.value,
-      id: newUser.id.value,
-      createdAt: newUser.createdAt.value,
+      id: newUser.id?.value,
+      createdAt: newUser.createdAt?.value,
     });
 
     expect(response.status).toBe(204);
 
-    await request(app).delete(`/users/${user.id.value}`);
+    await request(app).delete(`/users/${user.id?.value}`);
   });
 
   it("delete a user", async () => {
@@ -97,13 +100,13 @@ describe("ExpressUserRouter should", () => {
     const responseOfCreation = await request(app).post("/users").send({
       name: user.name.value,
       email: user.email.value,
-      id: user.id.value,
-      createdAt: user.createdAt.value,
+      id: user.id?.value,
+      createdAt: user.createdAt?.value,
     });
 
     expect(responseOfCreation.status).toBe(201);
 
-    const response = await request(app).delete(`/users/${user.id.value}`);
+    const response = await request(app).delete(`/users/${user.id?.value}`);
 
     expect(response.status).toBe(204);
   });

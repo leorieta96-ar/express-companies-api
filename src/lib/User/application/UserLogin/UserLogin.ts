@@ -8,11 +8,13 @@ import { TokenService } from "../../infrastructure/TokenService";
 export class UserLogin {
   constructor(
     private repository: UserRepository,
-    private tokenService: TokenService
+    private tokenService: TokenService,
   ) {}
 
   async run(email: string, hashPass: string): Promise<string> {
-    const user = await this.repository.getOne({ email: new UserEmail(email) }) as User & { pass: string };
+    const user = (await this.repository.getOne({
+      email: new UserEmail(email),
+    })) as User & { pass: string };
     if (!user) throw new UserNotFoundError("User not found");
     const isPasswordValid = compare(hashPass, user.pass);
     /* TODO error */

@@ -4,15 +4,18 @@ export interface IBusiness extends Document {
   id: string;
   name: string;
   description: string;
-  created_at: string;
+  created_at: Date;
   ownerId: string;
 }
 
 const BusinessSchema = new Schema({
   name: { type: String, required: true },
   description: { type: String, required: true },
-  ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  created_at: { type: String, default: Date.now().toString() },
+  ownerId: { type: Schema.Types.ObjectId, ref: "User" },
+  created_at: { type: Date, default: Date.now },
 });
 
-export const BusinessModel = mongoose.model<IBusiness>("Business", BusinessSchema);
+export const BusinessModel = mongoose.model<IBusiness>(
+  "Business",
+  BusinessSchema,
+);

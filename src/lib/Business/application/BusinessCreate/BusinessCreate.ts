@@ -11,16 +11,16 @@ export class BusinessCreate {
   async run(
     name: string,
     description: string,
-    ownerId: string
+    ownerId?: string,
   ): Promise<Business> {
-    const product = new Business(
+    const business = new Business(
       undefined,
       new BusinessName(name),
       new BusinessDescription(description),
-      new OwnerId(ownerId),
-      new BusinessCreatedAt()
+      ownerId ? new OwnerId(ownerId) : undefined,
+      new BusinessCreatedAt(),
     );
 
-    return this.repository.create(product);
+    return this.repository.create(business);
   }
 }

@@ -14,17 +14,17 @@ export class UserCreate {
     email: string,
     pass: String,
     businessId: string,
-    role: 'admin' | 'employed'
+    role: "superadmin" | "admin" | "employed",
   ): Promise<User> {
     const hashedPassword = await hash(String(pass), 10);
     const user = new User(
       undefined,
       new UserName(name),
       new UserEmail(email),
+      businessId,
       undefined,
       hashedPassword,
-      businessId,
-      role
+      role,
     );
     return this.repository.create(user);
   }

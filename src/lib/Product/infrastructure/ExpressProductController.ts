@@ -3,11 +3,25 @@ import { ServiceContainer } from "../../Shared/infrastructure/ServiceContainer";
 import { ProductNotFoundError } from "../domain/ProductNotFoundError";
 
 export class ExpressProductController {
-  async getAll(_: Request, res: Response, next: NextFunction) {
+  async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const products = await ServiceContainer.product.getAll.run();
+      const {
+        page = 0,
+        pageSize = 10,
+        order = "asc",
+        filter,
+      } = req.pagination ?? {};
+      const result = await ServiceContainer.product.getAll.run(
+        page,
+        pageSize,
+        order,
+        filter,
+      );
 
-      return res.json(products.map((product) => product.mapToPrimitives())).status(200);
+      return res.status(200).json({
+        data: result.data.map((product) => product.mapToPrimitives()),
+        pagination: result.pagination,
+      });
     } catch (error) {
       next(error);
     }
@@ -15,7 +29,9 @@ export class ExpressProductController {
 
   async getOneById(req: Request, res: Response, next: NextFunction) {
     try {
-      const product = await ServiceContainer.product.getOneById.run(req.params.id);
+      const product = await ServiceContainer.product.getOneById.run(
+        req.params.id,
+      );
 
       return res.json(product.mapToPrimitives()).status(200);
     } catch (error) {
@@ -29,15 +45,16 @@ export class ExpressProductController {
 
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const { name, price, businessId, description, stock, images, cost } = req.body as {
-        name: string;
-        price: number;
-        businessId: string;
-        description: string;
-        stock: number;
-        images: string[];
-        cost: number;
-      };
+      const { name, price, businessId, description, stock, images, cost } =
+        req.body as {
+          name: string;
+          price: number;
+          businessId: string;
+          description: string;
+          stock: number;
+          images: string[];
+          cost: number;
+        };
       const product = await ServiceContainer.product.create.run(
         name,
         price,
@@ -45,7 +62,7 @@ export class ExpressProductController {
         businessId,
         stock,
         images,
-        cost
+        cost,
       );
 
       return res.status(201).send(product.mapToPrimitives());
@@ -72,7 +89,7 @@ export class ExpressProductController {
         description,
         stock,
         images,
-        cost
+        cost,
       );
 
       return res.status(200).send(product.mapToPrimitives());

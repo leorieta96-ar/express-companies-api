@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { Router } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { roleAuthMiddleware } from "../../Shared/infrastructure/roleAuthMiddleware";
 import { TokenService } from "../../User/infrastructure/TokenService";
 import { validateIdParam } from "../../Shared/infrastructure/validateIdParam";
+import { validateBody } from "../../Shared/infrastructure/validateBody";
 import { ExpressUserController } from "./ExpressUserController";
 import { queryParamsMiddleware } from "../../Shared/infrastructure/queryParamsMiddleware";
 
@@ -24,50 +25,41 @@ const updateUserSchema = z.object({
   email: z.string().email().optional(),
   pass: z.string().min(8).optional(),
   businessId: z.string().min(5).optional(),
-  role: z.enum(["admin", "employed"]).optional(),
+  role: z.enum(["superadmin", "admin", "employed"]).optional(),
 });
 
 const ExpressUserRouter = Router();
 const controller = new ExpressUserController();
 const tokenService = new TokenService(
   process.env.JWT_SECRET || "default_secret",
-  process.env.JWT_EXPIRES_IN || "1h"
+  process.env.JWT_EXPIRES_IN || "1h",
 );
 const userAuth = roleAuthMiddleware(tokenService, ["user"]);
 
-ExpressUserRouter.get("/", /* userAuth, */ queryParamsMiddleware, controller.getAll);
+ExpressUserRouter.get(
+  "/",
+  /* userAuth, */ queryParamsMiddleware,
+  controller.getAll,
+);
 ExpressUserRouter.get(
   "/:id/",
   userAuth,
   validateIdParam,
-  controller.getOneById
+  controller.getOneById,
 );
 ExpressUserRouter.post(
   "/",
-  userAuth,
-  (req, _, next) => {
-    createUserSchema.parse(req.body);
-    next();
-  },
-  controller.create
+  /* userAuth, */
+  validateBody(createUserSchema),
+  controller.create,
 );
-ExpressUserRouter.post(
-  "/login",
-  (req, _, next) => {
-    loginSchema.parse(req.body);
-    next();
-  },
-  controller.login
-);
+ExpressUserRouter.post("/login", validateBody(loginSchema), controller.login);
 ExpressUserRouter.put(
   "/:id",
   userAuth,
   validateIdParam,
-  (req, _, next) => {
-    updateUserSchema.parse(req.body);
-    next();
-  },
-  controller.edit
+  validateBody(updateUserSchema),
+  controller.edit,
 );
 ExpressUserRouter.delete("/:id", userAuth, validateIdParam, controller.delete);
 

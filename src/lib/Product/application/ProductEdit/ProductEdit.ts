@@ -16,7 +16,7 @@ export class ProductEdit {
     description: string,
     stock: number,
     images: string[],
-    cost: number
+    cost: number,
   ): Promise<Product> {
     const productId = new ProductId(id);
     const existingProduct = await this.repository.getOneById(productId);
@@ -33,7 +33,7 @@ export class ProductEdit {
       stock,
       images,
       cost,
-      existingProduct.createdAt
+      existingProduct.createdAt,
     );
     return this.repository.edit(updatedProduct);
   }

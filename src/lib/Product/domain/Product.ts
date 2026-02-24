@@ -24,7 +24,7 @@ export class Product {
     stock: number,
     images: string[],
     cost: number,
-    createdAt?: ProductCreatedAt | undefined
+    createdAt?: ProductCreatedAt | undefined,
   ) {
     this.id = id;
     this.name = name;

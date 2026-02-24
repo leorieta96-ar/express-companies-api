@@ -8,11 +8,7 @@ import { BusinessRepository } from "../../domain/BusinessRepository";
 export class BusinessEdit {
   constructor(private repository: BusinessRepository) {}
 
-  async run(
-    id: string,
-    name: string,
-    description: string
-  ): Promise<Business> {
+  async run(id: string, name: string, description: string): Promise<Business> {
     const productId = new BusinessId(id);
 
     const existingBusiness = await this.repository.getOneById(productId);
@@ -26,7 +22,7 @@ export class BusinessEdit {
       new BusinessName(name),
       new BusinessDescription(description),
       existingBusiness.ownerId,
-      existingBusiness.createdAt
+      existingBusiness.createdAt,
     );
 
     return this.repository.edit(updatedBusiness);

@@ -8,15 +8,15 @@ export class Business {
   id?: BusinessId;
   name: BusinessName;
   description: BusinessDescription;
-  ownerId: OwnerId;
+  ownerId?: OwnerId;
   createdAt?: BusinessCreatedAt;
 
   constructor(
     id: BusinessId | undefined,
     name: BusinessName,
     description: BusinessDescription,
-    ownerId: OwnerId,
-    createdAt?: BusinessCreatedAt | undefined
+    ownerId?: OwnerId,
+    createdAt?: BusinessCreatedAt | undefined,
   ) {
     this.id = id;
     this.name = name;
@@ -30,7 +30,7 @@ export class Business {
       id: this.id?.value,
       name: this.name.value,
       description: this.description.value,
-      ownerId: this.ownerId.value,
+      ownerId: this.ownerId?.value,
       createdAt: this.createdAt?.value,
     };
   }

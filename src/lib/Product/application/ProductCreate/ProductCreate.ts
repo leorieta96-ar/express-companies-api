@@ -15,7 +15,7 @@ export class ProductCreate {
     businessId: string,
     stock: number,
     images: string[],
-    cost: number
+    cost: number,
   ): Promise<Product> {
     // TODO: Validar que el producto se cree bajo un negocio existente
     const product = new Product(
@@ -27,7 +27,7 @@ export class ProductCreate {
       stock,
       images,
       cost,
-      new ProductCreatedAt()
+      new ProductCreatedAt(),
     );
     return this.repository.create(product);
   }

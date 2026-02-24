@@ -8,7 +8,9 @@ export class BusinessDescription {
 
   private ensureIsValid() {
     if (this.value && this.value?.length > 500) {
-      throw new Error("BusinessDescription must be less than 500 characters long");
+      throw new Error(
+        "BusinessDescription must be less than 500 characters long",
+      );
     }
   }
 }

@@ -9,17 +9,17 @@ export class User {
   email: UserEmail;
   createdAt?: UserCreatedAt;
   pass?: String;
-  businessId?: string;
-  role?: 'admin' | 'employed';
+  businessId: string;
+  role?: "superadmin" | "admin" | "employed";
 
   constructor(
     id: UserId | undefined,
     name: UserName,
     email: UserEmail,
+    businessId: string,
     createdAt?: UserCreatedAt | undefined,
     pass?: String,
-    businessId?: string,
-    role?: 'admin' | 'employed',
+    role?: "superadmin" | "admin" | "employed",
   ) {
     this.id = id;
     this.name = name;

@@ -6,10 +6,23 @@ export class ExpressUserController {
   async getAll(req: Request, res: Response, next: NextFunction) {
     try {
       // Obtener paginación desde req.pagination (middleware)
-      const { page = 0, pageSize = 10, order = "asc" } = req.pagination ?? {};
+      const {
+        page = 0,
+        pageSize = 10,
+        order = "asc",
+        filter,
+      } = req.pagination ?? {};
       // Pasar los parámetros al caso de uso (ajusta ServiceContainer si es necesario)
-      const users = await ServiceContainer.user.getAll.run(page, pageSize, order);
-      return res.status(200).json(users.map((user) => user.mapToPrimitives()));
+      const result = await ServiceContainer.user.getAll.run(
+        page,
+        pageSize,
+        order,
+        filter,
+      );
+      return res.status(200).json({
+        data: result.data.map((user) => user.mapToPrimitives()),
+        pagination: result.pagination,
+      });
     } catch (error) {
       next(error);
     }
@@ -36,14 +49,14 @@ export class ExpressUserController {
         email: string;
         pass: string;
         businessId: string;
-        role: "admin" | "employed";
+        role: "superadmin" | "admin" | "employed";
       };
       const user = await ServiceContainer.user.create.run(
         name,
         email,
         pass,
         businessId,
-        role
+        role,
       );
       return res.status(201).send(user.mapToPrimitives());
     } catch (error) {
@@ -71,7 +84,7 @@ export class ExpressUserController {
         name: string;
         email: string;
         createdAt: string;
-        businessId?: string;
+        businessId: string;
         role?: "admin" | "employed";
       };
       await ServiceContainer.user.edit.run(
@@ -80,7 +93,7 @@ export class ExpressUserController {
         email,
         new Date(createdAt),
         businessId,
-        role
+        role,
       );
       return res.status(204).send();
     } catch (error) {

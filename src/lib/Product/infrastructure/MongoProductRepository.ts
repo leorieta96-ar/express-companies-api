@@ -1,4 +1,7 @@
-import { ProductRepository } from "../domain/ProductRepository";
+import {
+  ProductRepository,
+  PaginatedResponse,
+} from "../domain/ProductRepository";
 import { Product } from "../domain/Product";
 import { ProductId } from "../domain/ProductId";
 import { ProductName } from "../domain/ProductName";
@@ -22,9 +25,50 @@ export class MongoProductRepository implements ProductRepository {
     return this.mapToDomain(await newProduct.save());
   }
 
-  async getAll(): Promise<Product[]> {
-    const products = await ProductModel.find();
-    return products.map((product) => this.mapToDomain(product));
+  async getAll(pagination?: {
+    page: number;
+    pageSize: number;
+    order: "asc" | "desc";
+    filter?: any;
+  }): Promise<PaginatedResponse<Product>> {
+    const page = pagination?.page ?? 0;
+    const pageSize = pagination?.pageSize ?? 10;
+    const order = pagination?.order === "desc" ? -1 : 1;
+    let query: any = {};
+    if (pagination?.filter) {
+      const filter = pagination.filter;
+      if (typeof filter === "object") {
+        // Usar el objeto directamente como query
+        query = { ...filter };
+      } else if (typeof filter === "string") {
+        if (filter.includes(",") && !filter.includes(" ")) {
+          // Tratar como IDs
+          const ids = filter.split(",").map((id) => id.trim());
+          query._id = { $in: ids };
+        } else {
+          // Tratar como texto
+          query.$or = [
+            { name: { $regex: filter, $options: "i" } },
+            { description: { $regex: filter, $options: "i" } },
+          ];
+        }
+      }
+    }
+    const total = await ProductModel.countDocuments(query);
+    const products = await ProductModel.find(query)
+      .sort({ created_at: order })
+      .skip(page * pageSize)
+      .limit(pageSize);
+    const totalPages = Math.ceil(total / pageSize);
+    return {
+      data: products.map((product) => this.mapToDomain(product)),
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages,
+      },
+    };
   }
 
   async getOneById(id: ProductId): Promise<Product | null> {
@@ -50,7 +94,7 @@ export class MongoProductRepository implements ProductRepository {
         cost: product.cost,
         created_at: product.createdAt?.value ?? Date.now().toString(),
       },
-      { new: true }
+      { new: true },
     );
 
     if (!updatedProduct) {
@@ -63,7 +107,7 @@ export class MongoProductRepository implements ProductRepository {
   async delete(id: ProductId): Promise<Product | null> {
     const product = await ProductModel.findOneAndDelete(
       { _id: id.value },
-      { returnDocument: "before" }
+      { returnDocument: "before" },
     );
     if (!product) {
       return null;
@@ -81,7 +125,7 @@ export class MongoProductRepository implements ProductRepository {
       product.stock,
       product.images,
       product.cost,
-      new ProductCreatedAt(product.created_at)
+      new ProductCreatedAt(product.created_at),
     );
   }
 }

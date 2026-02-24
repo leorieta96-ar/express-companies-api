@@ -8,7 +8,9 @@ export class ProductDescription {
 
   private ensureIsValid() {
     if (this.value.length > 500) {
-      throw new Error("ProductDescription must be less than 500 characters long");
+      throw new Error(
+        "ProductDescription must be less than 500 characters long",
+      );
     }
   }
 }

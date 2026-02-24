@@ -8,10 +8,7 @@ import logger from "./Shared/infrastructure/logger";
 const initializeErrorHandling = (app: Application) => {
   app.use((err: unknown, _: Request, res: Response, __: NextFunction) => {
     if (err instanceof ZodError) {
-      return res.status(errorDictionary.ValidationError.status).json({
-        message: errorDictionary.ValidationError.message,
-        details: err,
-      });
+      return res.status(400).json(err);
     }
     if (err instanceof Error) {
       const errorData = errorDictionary[err.constructor.name];

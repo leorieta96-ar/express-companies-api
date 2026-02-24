@@ -1,4 +1,4 @@
-import { UserRepository } from "../../domain/UserRepository";
+import { UserRepository, PaginatedResponse } from "../../domain/UserRepository";
 import { User } from "../../domain/User";
 import { UserId } from "../../domain/UserId";
 import { UserName } from "../../domain/UserName";
@@ -18,15 +18,50 @@ export class MongooseUserRepository implements UserRepository {
     return this.mapToDomain(await newUser.save());
   }
 
-  async getAll(pagination?: { page: number; pageSize: number; order: "asc" | "desc" }): Promise<User[]> {
+  async getAll(pagination?: {
+    page: number;
+    pageSize: number;
+    order: "asc" | "desc";
+    filter?: any;
+  }): Promise<PaginatedResponse<User>> {
     const page = pagination?.page ?? 0;
     const pageSize = pagination?.pageSize ?? 10;
     const order = pagination?.order === "desc" ? -1 : 1;
-    const users = await UserModel.find()
+    let query: any = {};
+    if (pagination?.filter) {
+      const filter = pagination.filter;
+      if (typeof filter === "object") {
+        // Usar el objeto directamente como query
+        query = { ...filter };
+      } else if (typeof filter === "string") {
+        if (filter.includes(",") && !filter.includes(" ")) {
+          // Tratar como IDs
+          const ids = filter.split(",").map((id) => id.trim());
+          query._id = { $in: ids };
+        } else {
+          // Tratar como texto
+          query.$or = [
+            { name: { $regex: filter, $options: "i" } },
+            { email: { $regex: filter, $options: "i" } },
+          ];
+        }
+      }
+    }
+    const total = await UserModel.countDocuments(query);
+    const users = await UserModel.find(query)
       .sort({ created_at: order })
       .skip(page * pageSize)
       .limit(pageSize);
-    return users.map((user) => this.mapToDomain(user));
+    const totalPages = Math.ceil(total / pageSize);
+    return {
+      data: users.map((user) => this.mapToDomain(user)),
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages,
+      },
+    };
   }
 
   async getOneById(id: UserId): Promise<User | null> {
@@ -57,18 +92,16 @@ export class MongooseUserRepository implements UserRepository {
     if (user.businessId) update.businessId = user.businessId;
     if (user.role) update.role = user.role;
     return this.mapToDomain(
-      await UserModel.findOneAndUpdate(
-        { _id: user.id!!.value },
-        update,
-        { new: true }
-      )
+      await UserModel.findOneAndUpdate({ _id: user.id!!.value }, update, {
+        new: true,
+      }),
     );
   }
 
   async delete(id: UserId): Promise<User | null> {
     const user = await UserModel.findOneAndDelete(
       { _id: id.value },
-      { returnDocument: "before" }
+      { returnDocument: "before" },
     );
     if (!user) {
       return null;
@@ -81,10 +114,10 @@ export class MongooseUserRepository implements UserRepository {
       new UserId(user.id ?? user._id?.toString()),
       new UserName(user.name),
       new UserEmail(user.email),
+      user.businessId.toString(),
       new UserCreatedAt(user.created_at),
       user.pass,
-      user.businessId?.toString(),
-      user.role
+      user.role,
     );
   }
 
@@ -93,10 +126,10 @@ export class MongooseUserRepository implements UserRepository {
       new UserId(user.id ?? user._id?.toString()),
       new UserName(user.name),
       new UserEmail(user.email),
+      user.businessId.toString(),
       new UserCreatedAt(user.created_at),
       user.pass,
-      user.businessId?.toString(),
-      user.role
+      user.role,
     );
   }
 }

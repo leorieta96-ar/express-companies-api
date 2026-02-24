@@ -14,17 +14,17 @@ export class UserEdit {
     name: string,
     email: string,
     createdAt: Date,
-    businessId?: string,
-    role?: 'admin' | 'employed'
+    businessId: string,
+    role?: "superadmin" | "admin" | "employed",
   ): Promise<User> {
     const user = new User(
       new UserId(id),
       new UserName(name),
       new UserEmail(email),
-       new UserCreatedAt(createdAt),
-      undefined,
       businessId,
-      role
+      new UserCreatedAt(createdAt),
+      undefined,
+      role,
     );
 
     const userExists = await this.repository.getOneById(user.id!!);

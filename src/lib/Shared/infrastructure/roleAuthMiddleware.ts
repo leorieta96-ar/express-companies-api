@@ -8,7 +8,10 @@ export interface AuthenticatedRequest extends Request {
 }
 
 // rolesPermitidos: array de strings con los roles válidos para la ruta
-export function roleAuthMiddleware(tokenService: TokenService, rolesPermitidos: string[]) {
+export function roleAuthMiddleware(
+  tokenService: TokenService,
+  rolesPermitidos: string[],
+) {
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const authHeader = req.headers["authorization"];
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -22,7 +25,9 @@ export function roleAuthMiddleware(tokenService: TokenService, rolesPermitidos: 
     // Verifica el rol
     const userRole = (payload as any).role;
     if (!rolesPermitidos.includes(userRole)) {
-      return res.status(403).json({ error: "No tienes permisos para acceder a esta ruta" });
+      return res
+        .status(403)
+        .json({ error: "No tienes permisos para acceder a esta ruta" });
     }
     req.user = payload;
     next();
