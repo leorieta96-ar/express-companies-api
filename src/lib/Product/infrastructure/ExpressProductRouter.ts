@@ -10,15 +10,23 @@ import { queryParamsMiddleware } from "../../Shared/infrastructure/queryParamsMi
 const createProductSchema = z.object({
   name: z.string().min(3),
   price: z.number().positive(),
-  description: z.string(),
-  businessId: z.string().uuid(),
+  description: z.string().min(1),
+  stock: z.number().int().min(0),
+  images: z
+    .array(z.string())
+    .default([])
+    .refine((arr) => arr.every((url) => url.startsWith("http")), {
+      message: "All images must be valid URLs",
+    }),
+  cost: z.number().min(0),
+  code: z.string().min(1).max(50),
 });
 
-const editProductSchema = z.object({
-  name: z.string().min(3),
-  price: z.number().positive(),
-  description: z.string(),
-});
+const editProductSchema = createProductSchema
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "At least one field must be provided for update",
+  });
 
 const ExpressProductRouter = Router();
 const controller = new ExpressProductController();
@@ -31,7 +39,7 @@ const userAuth = roleAuthMiddleware(tokenService, ["user"]);
 // TODO: Validar que el producto pertenece al negocio antes de devolver la lista
 ExpressProductRouter.get(
   "/",
-  userAuth,
+  /* userAuth, */
   queryParamsMiddleware,
   controller.getAll,
 );
@@ -39,7 +47,7 @@ ExpressProductRouter.get(
 // TODO: Validar que el producto pertenece al negocio antes de devolverlo
 ExpressProductRouter.get(
   "/:id",
-  userAuth,
+  /* userAuth, */
   validateIdParam,
   controller.getOneById,
 );

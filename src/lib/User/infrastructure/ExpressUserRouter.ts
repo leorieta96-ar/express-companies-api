@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { Router, Request, Response, NextFunction } from "express";
 import { roleAuthMiddleware } from "../../Shared/infrastructure/roleAuthMiddleware";
-import { TokenService } from "../../User/infrastructure/TokenService";
 import { validateIdParam } from "../../Shared/infrastructure/validateIdParam";
 import { validateBody } from "../../Shared/infrastructure/validateBody";
 import { ExpressUserController } from "./ExpressUserController";
 import { queryParamsMiddleware } from "../../Shared/infrastructure/queryParamsMiddleware";
+import { ServiceContainer } from "../../Shared/infrastructure/ServiceContainer";
 
 const createUserSchema = z.object({
   name: z.string().min(3),
@@ -30,11 +30,10 @@ const updateUserSchema = z.object({
 
 const ExpressUserRouter = Router();
 const controller = new ExpressUserController();
-const tokenService = new TokenService(
-  process.env.JWT_SECRET || "default_secret",
-  process.env.JWT_EXPIRES_IN || "1h",
+const userAuth = roleAuthMiddleware(
+  ServiceContainer.tokenService,
+  ["superadmin", "admin", "employed"],
 );
-const userAuth = roleAuthMiddleware(tokenService, ["user"]);
 
 ExpressUserRouter.get(
   "/",

@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ServiceContainer } from "../../Shared/infrastructure/ServiceContainer";
 import { ProductNotFoundError } from "../domain/ProductNotFoundError";
+import { AuthenticatedRequest } from "../../Shared/infrastructure/roleAuthMiddleware";
 
 export class ExpressProductController {
   async getAll(req: Request, res: Response, next: NextFunction) {
@@ -43,18 +44,23 @@ export class ExpressProductController {
     }
   }
 
-  async create(req: Request, res: Response, next: NextFunction) {
+  async create(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const { name, price, businessId, description, stock, images, cost } =
+      const { name, price, description, stock, images, cost, code } =
         req.body as {
           name: string;
           price: number;
-          businessId: string;
           description: string;
           stock: number;
           images: string[];
           cost: number;
+          code: string;
         };
+      // businessId viene del usuario autenticado
+      const businessId = req.user?.businessId;
+      if (!businessId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
       const product = await ServiceContainer.product.create.run(
         name,
         price,
@@ -63,6 +69,7 @@ export class ExpressProductController {
         stock,
         images,
         cost,
+        code,
       );
 
       return res.status(201).send(product.mapToPrimitives());
@@ -71,16 +78,17 @@ export class ExpressProductController {
     }
   }
 
-  async edit(req: Request, res: Response, next: NextFunction) {
+  async edit(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const { name, price, description, stock, images, cost } = req.body as {
+      const { name, price, description, stock, images, cost, code } = req.body as {
         name: string;
         price: number;
         description: string;
         stock: number;
         images: string[];
         cost: number;
+        code: string;
       };
       const product = await ServiceContainer.product.edit.run(
         id,
@@ -90,6 +98,7 @@ export class ExpressProductController {
         stock,
         images,
         cost,
+        code,
       );
 
       return res.status(200).send(product.mapToPrimitives());
@@ -102,7 +111,7 @@ export class ExpressProductController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction) {
+  async delete(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const product = await ServiceContainer.product.delete.run(req.params.id);
 

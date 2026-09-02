@@ -7,3 +7,6 @@ proximos pasos
     - armar los schema de validacion de las rutas
     - armar las reglas de validacion (roles, permisos, etc)
     - pass con hash
+
+
+los product se crean con un businesId, lo dejo en el front o que lo maneje el back?

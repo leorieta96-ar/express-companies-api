@@ -9,6 +9,7 @@ export interface IProduct extends Document {
   stock: number;
   images: string[];
   cost: number;
+  code: string;
   created_at: string;
 }
 
@@ -20,6 +21,7 @@ const ProductSchema = new Schema({
   stock: { type: Number, required: true },
   images: { type: [String], default: [] },
   cost: { type: Number, required: true },
+  code: { type: String, required: true },
   created_at: { type: String, default: Date.now().toString() },
 });
 

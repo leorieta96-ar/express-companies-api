@@ -1,8 +1,11 @@
-import * as express from "express";
-import * as cors from "cors";
+import express = require("express");
+import cors = require("cors");
+import cookieParser = require("cookie-parser");
 import { ExpressUserRouter } from "./lib/User/infrastructure/ExpressUserRouter";
+import { ExpressAuthRouter } from "./lib/User/infrastructure/ExpressAuthRouter";
 import { ExpressProductRouter } from "./lib/Product/infrastructure/ExpressProductRouter";
 import { ExpressBusinessRouter } from "./lib/Business/infrastructure/ExpressBusinessRouter";
+import { ExpressSaleRouter } from "./lib/Sales/infrastructure/ExpressSaleRouter";
 import { env } from "./lib/Shared/infrastructure/env";
 import { connectToDatabase } from "./lib/Shared/infrastructure/mongoose";
 import initializeErrorHandling from "./errorHandling";
@@ -12,7 +15,7 @@ import { httpLogger } from "./httpLogger";
 // Configuración de la aplicación
 const app = express();
 /* TODO: llevar a env */
-const allowedOrigins = ["http://localhost:3000", "https://tu-dominio.com"];
+const allowedOrigins = [env.FRONTEND_URL];
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -26,13 +29,17 @@ app.use(
   }),
 );
 app.use(express.json());
+app.use(cookieParser());
 app.use(httpLogger);
 
 // Middleware de rutas
 const initializeRoutes = (app: express.Application) => {
   app.use("/api/users", ExpressUserRouter);
+  app.use("/auth", ExpressAuthRouter);
+  app.use("/api/auth", ExpressAuthRouter);
   app.use("/api/products", ExpressProductRouter);
   app.use("/api/business", ExpressBusinessRouter);
+  app.use("/api/sales", ExpressSaleRouter);
 };
 
 // Inicialización del servidor

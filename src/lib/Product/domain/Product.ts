@@ -3,6 +3,7 @@ import { ProductDescription } from "./ProductDescription";
 import { ProductId } from "./ProductId";
 import { ProductName } from "./ProductName";
 import { ProductPrice } from "./ProductPrice";
+import { ProductCode } from "./ProductCode";
 
 export class Product {
   id?: ProductId;
@@ -13,6 +14,7 @@ export class Product {
   stock: number;
   images: string[];
   cost: number;
+  code: ProductCode;
   createdAt?: ProductCreatedAt;
 
   constructor(
@@ -24,6 +26,7 @@ export class Product {
     stock: number,
     images: string[],
     cost: number,
+    code: ProductCode,
     createdAt?: ProductCreatedAt | undefined,
   ) {
     this.id = id;
@@ -34,6 +37,7 @@ export class Product {
     this.stock = stock;
     this.images = images;
     this.cost = cost;
+    this.code = code;
     this.createdAt = createdAt;
   }
 
@@ -55,6 +59,7 @@ export class Product {
       stock: this.stock,
       images: this.images,
       cost: this.cost,
+      code: this.code.value,
       createdAt: this.createdAt?.value,
     };
   }

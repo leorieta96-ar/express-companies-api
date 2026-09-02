@@ -4,6 +4,7 @@ import { ProductId } from "../../domain/ProductId";
 import { ProductName } from "../../domain/ProductName";
 import { ProductNotFoundError } from "../../domain/ProductNotFoundError";
 import { ProductPrice } from "../../domain/ProductPrice";
+import { ProductCode } from "../../domain/ProductCode";
 import { ProductRepository } from "../../domain/ProductRepository";
 
 export class ProductEdit {
@@ -17,6 +18,7 @@ export class ProductEdit {
     stock: number,
     images: string[],
     cost: number,
+    code: string,
   ): Promise<Product> {
     const productId = new ProductId(id);
     const existingProduct = await this.repository.getOneById(productId);
@@ -33,6 +35,7 @@ export class ProductEdit {
       stock,
       images,
       cost,
+      new ProductCode(code),
       existingProduct.createdAt,
     );
     return this.repository.edit(updatedProduct);

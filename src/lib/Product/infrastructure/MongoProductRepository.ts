@@ -8,6 +8,7 @@ import { ProductName } from "../domain/ProductName";
 import { ProductPrice } from "../domain/ProductPrice";
 import { ProductDescription } from "../domain/ProductDescription";
 import { ProductCreatedAt } from "../domain/ProductCreatedAt";
+import { ProductCode } from "../domain/ProductCode";
 import { ProductModel } from "./ProductModel";
 
 export class MongoProductRepository implements ProductRepository {
@@ -20,6 +21,7 @@ export class MongoProductRepository implements ProductRepository {
       stock: product.stock,
       images: product.images,
       cost: product.cost,
+      code: product.code.value,
       created_at: product.createdAt?.value ?? Date.now().toString(),
     });
     return this.mapToDomain(await newProduct.save());
@@ -92,6 +94,7 @@ export class MongoProductRepository implements ProductRepository {
         stock: product.stock,
         images: product.images,
         cost: product.cost,
+        code: product.code.value,
         created_at: product.createdAt?.value ?? Date.now().toString(),
       },
       { new: true },
@@ -125,6 +128,7 @@ export class MongoProductRepository implements ProductRepository {
       product.stock,
       product.images,
       product.cost,
+      new ProductCode(product.code),
       new ProductCreatedAt(product.created_at),
     );
   }

@@ -70,8 +70,8 @@ export class ExpressUserController {
         email: string;
         pass: string;
       };
-      const token = await ServiceContainer.user.login.run(email, pass);
-      return res.status(201).send({ token });
+      const result = await ServiceContainer.user.login.run(email, pass);
+      return res.status(200).send(result);
     } catch (error) {
       next(error);
     }

@@ -39,14 +39,14 @@ export const queryParamsMiddleware = (
   }
   const { page, pageSize, order, filter } = result.data;
   let parsedFilter = filter;
-  console.log(
+  /* console.log(
     "Raw filter:",
     filter && (filter.startsWith("{") || filter.startsWith("[")),
-  );
+  ); */
   if (filter && (filter.startsWith("{") || filter.startsWith("["))) {
     try {
       parsedFilter = JSON.parse(filter);
-      console.log("Parsed filter:", parsedFilter);
+      /* console.log("Parsed filter:", parsedFilter); */
     } catch (e) {
       // Si no es JSON válido, dejar como string
     }
