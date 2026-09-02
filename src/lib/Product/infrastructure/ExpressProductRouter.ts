@@ -7,22 +7,23 @@ import { validateBody } from "../../Shared/infrastructure/validateBody";
 import { ExpressProductController } from "./ExpressProductController";
 import { queryParamsMiddleware } from "../../Shared/infrastructure/queryParamsMiddleware";
 
-const createProductSchema = z.object({
+const productSchema = z.object({
   name: z.string().min(3),
   price: z.number().positive(),
   description: z.string().min(1),
   stock: z.number().int().min(0),
-  images: z
-    .array(z.string())
-    .default([])
-    .refine((arr) => arr.every((url) => url.startsWith("http")), {
-      message: "All images must be valid URLs",
-    }),
+  images: z.array(
+    z.string().url()
+  ),
   cost: z.number().min(0),
   code: z.string().min(1).max(50),
 });
 
-const editProductSchema = createProductSchema
+const createProductSchema = productSchema.extend({
+  images: productSchema.shape.images.default([]),
+});
+
+const editProductSchema = productSchema
   .partial()
   .refine((obj) => Object.keys(obj).length > 0, {
     message: "At least one field must be provided for update",
